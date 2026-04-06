@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fireworks</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const fireNumber = 20;
+    const range = 100;
+    const fireworks = [];
+
+    function randColor() {
+        return `hsl(${Math.random() * 360}, 100%, 50%)`;
+    }
+
+    function makeCircleFirework(fire) {
+        var color = randColor();
+        var velocity = Math.random() * 2 + 6;
+        var max = fireNumber * 5;
+
+        for (var i = 0; i < max; i++) {
+            var rad = (i * Math.PI * 2) / max;
+
+            var firework = {
+                x: fire.x,
+                y: fire.y,
+                size: Math.random() + 1.5,
+                fill: color,
+                vx: Math.cos(rad) * velocity + (Math.random() - 0.5) * 0.5,
+                vy: Math.sin(rad) * velocity + (Math.random() - 0.5) * 0.5,
+                ay: 0.04,
+                life: Math.round((Math.random() * range) / 2) + range / 2
+            };
+
+            fireworks.push(firework);
+        }
+    }
+
+    function update() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+            const f = fireworks[i];
+            f.vy += f.ay;
+            f.x += f.vx;
+            f.y += f.vy;
+            f.life--;
+
+            ctx.beginPath();
+            ctx.fillStyle = f.fill;
+            ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (f.life <= 0) {
+                fireworks.splice(i, 1);
+            }
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    canvas.addEventListener("click", e => {
+        makeCircleFirework({ x: e.clientX, y: e.clientY });
+    });
+
+    update();
+</script>
+
+</body>
+</html>
